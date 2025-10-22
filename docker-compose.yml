@@ -1,0 +1,50 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18-bookworm
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  
+  nano-vllm:
+    build:
+      context: ./nano-vllm
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - MODEL_ID=${NANO_MODEL_ID}                # if nano-vllm reads MODEL_ID
+      - EMBED_MODEL_ID=${NANO_EMBED_MODEL_ID}    # optional, if supported
+    ports:
+      - "8001:8001"
+    # depends_on:
+    #   model-puller:
+    #     condition: service_completed_successfully
+    volumes:
+      - ./models/:/models/
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8001/"]
+      interval: 60s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      NANO_VLLM_URL: http://nano-vllm:8001
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
+    depends_on:
+      db:
+        condition: service_started
+      nano-vllm:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  db_data:
+  hf_cache:

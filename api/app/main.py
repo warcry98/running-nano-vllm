@@ -74,6 +74,7 @@ async def nano_generate(prompt: str, max_tokens: int = 512, temperature: float =
         "max_tokens": max_tokens,
         "stream": False,
     }
+    print(body)
     async with httpx.AsyncClient(timeout=120) as client:
         r = await client.post(f"{NANO_VLLM_URL}/v1/chat/completions", json=body, headers=headers)
         print(r.json())

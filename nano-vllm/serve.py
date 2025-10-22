@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 from sentence_transformers import SentenceTransformer
 
-MODEL_ID = os.getenv("MODEL_ID", "Qwen_Qwen2.5-0.5B-Instruct")
+MODEL_ID = os.getenv("MODEL_ID", "TinyLlama_TinyLlama-1.1B-Chat-v1.0")
 EMBED_MODEL_ID = os.getenv("EMBED_MODEL_ID", "intfloat_e5-small-v2")
 CACHE_DIR = os.getenv("HF_CACHE_DIR", "../models")
 

@@ -2,8 +2,7 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    HF_HOME=/root/.cache/huggingface
+    PIP_NO_CACHE_DIR=1 
 
 WORKDIR /app
 
@@ -13,16 +12,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY . /app
 
+RUN pip install -e . --no-build-isolation --no-deps
+
 RUN pip install --upgrade pip && \
     pip install \
-        fastapi==0.115.0 \
-        uvicorn[standard]==0.30.6 \
-        transformers==4.44.2 \
+        fastapi==0.119.1 \
+        uvicorn==0.38.0 \
+        transformers==4.57.1 \
         sentence-transformers==3.0.1 \
-        torch==2.3.1 --extra-index-url https://download.pytorch.org/whl/cpu && \
+        torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu \
+        tqdm==4.67.1 \
+        xxhash==3.6.0 \
+        triton==3.5.0 && \
     true
 
-EXPOSE 8000
+EXPOSE 8001
 
 ENV HOST=0.0.0.0 \
     PORT=8001 

@@ -5,12 +5,17 @@ import os
 local_dir = "./models"
 os.makedirs(local_dir, exist_ok=True)
 
+lighter_model = [
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "intfloat/e5-small-v2",
+]
+
 models = [
     "Qwen/Qwen2.5-0.5B-Instruct",
     "intfloat/e5-small-v2",
 ]
 
-for mid in models:
+for mid in lighter_model:
     if mid:
         print(f"Downloading {mid} ...")
         snapshot_download(

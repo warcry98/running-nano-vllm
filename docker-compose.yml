@@ -14,10 +14,11 @@ services:
     build:
       context: ./nano-vllm
     environment:
-      - HOST=0.0.0.0
-      - PORT=8000
-      - MODEL_ID=${NANO_MODEL_ID}                # if nano-vllm reads MODEL_ID
-      - EMBED_MODEL_ID=${NANO_EMBED_MODEL_ID}    # optional, if supported
+      HF_CACHE_DIR: ${HF_CACHE_DIR}
+    #   - HOST=0.0.0.0
+    #   - PORT=8000
+    #   - MODEL_ID=${NANO_MODEL_ID}                # if nano-vllm reads MODEL_ID
+    #   - EMBED_MODEL_ID=${NANO_EMBED_MODEL_ID}    # optional, if supported
     ports:
       - "8001:8001"
     # depends_on:
@@ -31,19 +32,19 @@ services:
       timeout: 5s
       retries: 20
 
-  api:
-    build: ./api
-    environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-      NANO_VLLM_URL: http://nano-vllm:8001
-      EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
-    depends_on:
-      db:
-        condition: service_started
-      nano-vllm:
-        condition: service_healthy
-    ports:
-      - "8000:8000"
+  # api:
+  #   build: ./api
+  #   environment:
+  #     DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+  #     NANO_VLLM_URL: ${NANO_VLLM_URL}
+  #     EMBEDDING_DIM: ${EMBEDDING_DIM:-768}
+  #   depends_on:
+  #     db:
+  #       condition: service_started
+  #     nano-vllm:
+  #       condition: service_healthy
+  #   ports:
+  #     - "8000:8000"
 
 volumes:
   db_data:
